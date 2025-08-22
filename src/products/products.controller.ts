@@ -1,31 +1,41 @@
-import { Controller, Delete, Get, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { ClientProxy } from '@nestjs/microservices';
+import { PaginationDto } from 'src/common/dto';
+import { ServicesEnum } from 'src/enums/services.enum';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
 
 @Controller('products')
 export class ProductsController {
-  constructor() {}
+  constructor(
+    @Inject(ServicesEnum.PRODUCT_SERVICE) private readonly clientProduct: ClientProxy
+  ) {}
 
   @Post()
-  create() {
-    return 'crear producto';
+  create(@Body() createProducDto: CreateProductDto) {
+    return this.clientProduct.send({ cmd: 'create' }, createProducDto);
   }
 
   @Get()
-  findAll() {
-    return 'obtener los productos';
+  findAll(@Query() paginationDto: PaginationDto) {
+    return this.clientProduct.send({ cmd: 'findAll' }, paginationDto);
   }
 
-  @Patch()
-  update() {
-    return 'actualiza un producto';
+  @Patch(':id')
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateProductDto: UpdateProductDto
+  ) {
+    return this.clientProduct.send({ cmd: 'update' }, { id, ...updateProductDto });
   }
 
-  @Get()
-  findOne() {
-    return 'obtener un producto';
+  @Get(':id')
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.clientProduct.send({ cmd: 'findOne' }, { id });
   }
 
-  @Delete()
-  remove() {
-    return 'eliminar un producto';
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.clientProduct.send({ cmd: 'remove' }, { id });
   }
 }
