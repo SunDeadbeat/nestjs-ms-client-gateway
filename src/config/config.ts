@@ -4,11 +4,15 @@ import 'dotenv/config';
 
 interface EnvVars {
   PORT: number;
+  PRODUCTS_MICROSERVICE_HOST: string;
+  PRODUCTS_MICROSERVICE_PORT: number;
 }
 
 const logger = new Logger('Config');
 const envSchema = joi.object({
   PORT: joi.number().required(),
+  PRODUCTS_MICROSERVICE_HOST: joi.string().required(),
+  PRODUCTS_MICROSERVICE_PORT: joi.number().required(),
 });
 
 const { error, value } = envSchema.validate(process.env, {
@@ -25,4 +29,6 @@ const envVars: EnvVars = value as EnvVars;
 
 export const config = {
   PORT: envVars.PORT,
+  PRODUCTS_MICROSERVICE_HOST: envVars.PRODUCTS_MICROSERVICE_HOST,
+  PRODUCTS_MICROSERVICE_PORT: envVars.PRODUCTS_MICROSERVICE_PORT,
 };
