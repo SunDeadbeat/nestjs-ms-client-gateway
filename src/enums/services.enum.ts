@@ -1,3 +1,4 @@
 export enum ServicesEnum {
     PRODUCT_SERVICE = 'PRODUCT_SERVICE',
+    ORDER_SERVICE = 'ORDER_SERVICE',
 }
